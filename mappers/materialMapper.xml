@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.softsociety.kcw.dao.MaterialDAO">
+	<select id="findAll"
+		parameterType="net.softsociety.kcw.vo.Material"
+		resultType="net.softsociety.kcw.vo.Material">
+		select seq, material_name
+		from material
+		where 1 = 1
+		<if test="materialName != null">
+			and material_name like '%'||#{materialName}||'%'
+		</if>
+		order by seq
+	</select>
+	<select id="findAllNoUse" resultType="net.softsociety.kcw.vo.Material">
+		select seq, material_name from material where seq not in (select material_seq from storage)
+	</select>
+	<select id="findOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Material">
+		select seq, material_name
+		from material where seq = #{seq}
+	</select>
+	<insert id="insertOne"
+		parameterType="net.softsociety.kcw.vo.Material">
+		insert into material (seq, material_name) values
+		(material_seq.nextval, #{materialName})
+	</insert>
+	<update id="updateOne"
+		parameterType="net.softsociety.kcw.vo.Material">
+		update material set material_name = #{materialName}
+		where seq = #{seq}
+	</update>
+	<delete id="deleteOne" parameterType="int">
+		delete material
+		where seq =
+		#{seq}
+	</delete>
+</mapper>

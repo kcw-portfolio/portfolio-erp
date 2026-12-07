@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.softsociety.kcw.dao.StorageDAO">
+	<select id="findAll" resultType="net.softsociety.kcw.vo.Storage">
+		select seq, current_amount,
+		min_amount, max_amount, material_seq
+		from storage
+		order by seq
+	</select>
+	<select id="findOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Storage">
+		select seq, current_amount, min_amount, max_amount,
+		material_seq
+		from storage where seq = #{seq}
+	</select>
+	<select id="findOneByMaterialSeq" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Storage">
+		select seq, current_amount, min_amount, max_amount,
+		material_seq
+		from storage where material_seq = #{materialSeq}
+	</select>
+	<select id="findJoinAll"
+		parameterType="net.softsociety.kcw.vo.StorageJoin"
+		resultType="net.softsociety.kcw.vo.StorageJoin">
+		select s.seq as seq, s.current_amount as current_amount, s.min_amount
+		as min_amount,
+		s.max_amount as max_amount,m.material_name as
+		material_name
+		from storage s
+		left join
+		material m
+		on s.material_seq =
+		m.seq
+		where 1 = 1
+		<if test="materialName != null">
+			and material_name like '%'||#{materialName}||'%'
+		</if>
+		order by seq
+	</select>
+	<select id="findJoinOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.StorageJoin">
+		select s.seq as seq, s.current_amount as current_amount,
+		s.min_amount as min_amount,
+		s.max_amount as max_amount,m.material_name
+		as material_name
+		from storage s
+		left join
+		material m
+		on s.material_seq =
+		m.seq
+		where s.seq = #{seq}
+	</select>
+	<select id="getStorageChart"
+		resultType="net.softsociety.kcw.vo.StorageChart">
+		select m.material_name as material_name,
+		(s.current_amount / s.max_amount * 100) as percentage,
+		case when (s.current_amount / s.max_amount * 100) > 100
+		then (s.current_amount / s.max_amount * 100)
+		when (s.current_amount / s.max_amount * 100) >= 80
+		then 100 - (s.current_amount / s.max_amount * 100)
+		else (s.current_amount / s.max_amount * 100) end as value
+		from storage s
+		left join material m
+		on s.material_seq = m.seq
+		order by value
+	</select>
+	<insert id="insertOne"
+		parameterType="net.softsociety.kcw.vo.Storage">
+		insert into storage (seq, current_amount, min_amount,
+		max_amount,
+		material_seq) values
+		(storage_seq.nextval, #{currentAmount},
+		#{minAmount}, #{maxAmount}, #{materialSeq})
+	</insert>
+	<update id="updateOne"
+		parameterType="net.softsociety.kcw.vo.Storage">
+		update storage set current_amount = #{currentAmount},
+		min_amount =
+		#{minAmount}, max_amount = #{maxAmount}, material_seq =
+		#{materialSeq}
+		where seq = #{seq}
+	</update>
+	<update id="adjustValue" parameterType="int">
+		update storage set current_amount =
+		( select decode(sum(inventory_amount), null, 0, sum(inventory_amount))
+		from inventory
+		where storage_seq = #{seq}
+		and inventory_type_seq =
+		(select seq from inventory_type where inventory_type_name = 'carry_in')
+		) - (
+		select decode(sum(inventory_amount), null, 0, sum(inventory_amount))
+		from inventory
+		where storage_seq = #{seq}
+		and inventory_type_seq =
+		(select seq from inventory_type where inventory_type_name = 'carry_out')
+		)
+		where seq = #{seq}
+	</update>
+	<delete id="deleteOne" parameterType="int">
+		delete storage
+		where seq =
+		#{seq}
+	</delete>
+</mapper>

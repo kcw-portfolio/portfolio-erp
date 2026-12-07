@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.softsociety.kcw.dao.PositionDAO">
+	<select id="findAll"
+		parameterType="net.softsociety.kcw.vo.Position"
+		resultType="net.softsociety.kcw.vo.Position">
+		select seq, position_name, role
+		from position
+		where 1 = 1
+		and position_name != 'super-admin'
+		<if test="positionName != null">
+			and position_name like '%'||#{positionName}||'%'
+		</if>
+		<if test="role != null">
+			and role like '%'||#{role}||'%'
+		</if>
+		order by seq
+	</select>
+	<select id="findAllByDeleteCondition" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Position">
+		select seq, position_name, role
+		from position
+		where seq != #{seq} and position_name != 'super-admin' and position_name != 'high-admin'
+	</select>
+	<select id="findOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Position">
+		select seq, position_name, role
+		from position where seq = #{seq}
+	</select>
+	<select id="findOneByName" parameterType="string" resultType="net.softsociety.kcw.vo.Position">
+		select seq, position_name, role
+		from position where position_name = #{name} and position_name != 'super-admin'
+	</select>
+	<insert id="insertOne"
+		parameterType="net.softsociety.kcw.vo.Position">
+		insert into position (seq, position_name, role) values
+		(position_seq.nextval, #{positionName}, #{role, jdbcType=VARCHAR})
+	</insert>
+	<update id="updateOne"
+		parameterType="net.softsociety.kcw.vo.Position">
+		update position set position_name = #{positionName}, role = #{role, jdbcType=VARCHAR}
+		where seq = #{seq} and position_name != 'super-admin'
+	</update>
+	<delete id="deleteOne" parameterType="int">
+		delete position
+		where seq =
+		#{seq} and position_name != 'super-admin'
+	</delete>
+</mapper>

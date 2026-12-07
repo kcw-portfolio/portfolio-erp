@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.softsociety.kcw.dao.InventoryTypeDAO">
+	<select id="findAll"
+		parameterType="net.softsociety.kcw.vo.InventoryType"
+		resultType="net.softsociety.kcw.vo.InventoryType">
+		select seq, inventory_type_name
+		from inventory_type
+		where 1 = 1
+		<if test="inventoryTypeName != null">
+			and inventory_type_name like
+			'%'||#{inventoryTypeName}||'%'
+		</if>
+		order by seq
+	</select>
+	<select id="findAllByDeleteCondition" parameterType="int"
+		resultType="net.softsociety.kcw.vo.InventoryType">
+		select seq, inventory_type_name
+		from inventory_type
+		where seq
+		!= #{seq}
+	</select>
+	<select id="findOneByTypeName" parameterType="String"
+		resultType="net.softsociety.kcw.vo.InventoryType">
+		select seq, inventory_type_name
+		from inventory_type
+		where inventory_type_name
+		= #{inventoryTypeName} and rownum = 1
+	</select>
+	<select id="findOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.InventoryType">
+		select seq, inventory_type_name
+		from inventory_type where
+		seq = #{seq}
+	</select>
+	<insert id="insertOne"
+		parameterType="net.softsociety.kcw.vo.InventoryType">
+		insert into inventory_type (seq, inventory_type_name)
+		values
+		(inventory_type_seq.nextval, #{inventoryTypeName})
+	</insert>
+	<update id="updateOne"
+		parameterType="net.softsociety.kcw.vo.InventoryType">
+		update inventory_type set inventory_type_name =
+		#{inventoryTypeName}
+		where seq = #{seq}
+	</update>
+	<delete id="deleteOne" parameterType="int">
+		delete inventory_type
+		where
+		seq = #{seq}
+	</delete>
+</mapper>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.softsociety.kcw.dao.ContactDAO">
+	<select id="findAll" resultType="net.softsociety.kcw.vo.Contact">
+		select seq, company_name,
+		phone_num, address, employee_seq
+		from contact
+		order by seq
+	</select>
+	<select id="findAllByEmployeeSeq" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Contact">
+		select seq, company_name, phone_num, address, employee_seq
+		from contact
+		where employee_seq = #{employeeSeq}
+		order by seq
+	</select>
+	<select id="findAllByDeleteCondition">
+		select seq, company_name,
+		phone_num, address,
+		employee_seq
+		from contact
+		where seq != #{seq}
+	</select>
+	<select id="findOneByCompanyName" parameterType="String"
+		resultType="net.softsociety.kcw.vo.Contact">
+		select seq, company_name,
+		phone_num, address, employee_seq
+		from contact
+		where
+		company_name = #{companyName} and rownum = 1
+	</select>
+	<select id="findOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Contact">
+		select seq, company_name, phone_num, address, employee_seq
+		from contact where seq = #{seq}
+	</select>
+	<select id="findJoinAll"
+		parameterType="net.softsociety.kcw.vo.ContactJoin"
+		resultType="net.softsociety.kcw.vo.ContactJoin">
+		select c.seq as seq, c.company_name as company_name, c.phone_num as
+		phone_num, c.address as address, e.id as employee_id, e.name as
+		employee_name, p.position_name as position_name
+		from contact c
+		left join
+		employee e
+		on c.employee_seq = e.seq
+		left join
+		position p
+		on
+		e.position_seq = p.seq
+		where 1 = 1
+		<if test="companyName != null">
+			and company_name like '%'||#{companyName}||'%'
+		</if>
+		<if test="phoneNum != null">
+			and phone_num like '%'||#{phoneNum}||'%'
+		</if>
+		<if test="address != null">
+			and address like '%'||#{address}||'%'
+		</if>
+		<if test="employeeId != null">
+			and e.id like '%'||#{employeeId}||'%'
+		</if>
+		order by seq
+	</select>
+	<select id="findJoinOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.ContactJoin">
+		select c.seq as seq, c.company_name as company_name,
+		c.phone_num as phone_num, c.address as address, e.id as employee_id,
+		e.name as employee_name, p.position_name as position_name
+		from contact
+		c
+		left join employee e
+		on c.employee_seq = e.seq
+		left join
+		position p
+		on
+		e.position_seq = p.seq
+		where c.seq = #{seq}
+	</select>
+	<insert id="insertOne"
+		parameterType="net.softsociety.kcw.vo.Contact">
+		insert into contact (seq, company_name, phone_num,
+		address, employee_seq)
+		values
+		(contact_seq.nextval, #{companyName},
+		#{phoneNum}, #{address}, #{employeeSeq})
+	</insert>
+	<update id="updateOne"
+		parameterType="net.softsociety.kcw.vo.Contact">
+		update contact set company_name = #{companyName},
+		phone_num = #{phoneNum},
+		address = #{address}, employee_seq =
+		#{employeeSeq}
+		where seq = #{seq}
+	</update>
+	<update id="updateAllBySeq" parameterType="map">
+		update contact set
+		employee_seq = #{newSeq}
+		where employee_seq = #{oldSeq}
+	</update>
+	<delete id="deleteOne" parameterType="int">
+		delete contact
+		where seq =
+		#{seq}
+	</delete>
+</mapper>

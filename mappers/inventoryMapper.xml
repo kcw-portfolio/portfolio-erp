@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.softsociety.kcw.dao.InventoryDAO">
+	<select id="findAll"
+		resultType="net.softsociety.kcw.vo.Inventory">
+		select seq, inventory_date, inventory_type_seq,
+		inventory_amount, storage_seq, contact_seq
+		from inventory
+		order by seq
+		desc
+	</select>
+	<select id="findAllByManagerSeq" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Inventory">
+		select seq, inventory_date, inventory_type_seq,
+		inventory_amount, storage_seq, contact_seq
+		from inventory
+		where
+		manager_seq = #{managerSeq}
+		order by seq desc
+	</select>
+	<select id="findAllByWriterSeq" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Inventory">
+		select seq, inventory_date, inventory_type_seq,
+		inventory_amount, storage_seq, contact_seq
+		from inventory
+		where
+		writer_id = #{writerId}
+		order by seq desc
+	</select>
+	<select id="findAllByContactSeq" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Inventory">
+		select seq, inventory_date, inventory_type_seq,
+		inventory_amount, storage_seq, contact_seq
+		from inventory
+		where
+		contact_seq = #{contactSeq}
+		order by seq desc
+	</select>
+	<select id="findAllByTypeSeq" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Inventory">
+		select seq, inventory_date, inventory_type_seq,
+		inventory_amount,
+		storage_seq, contact_seq
+		from inventory
+		where
+		inventory_type_seq = #{inventoryTypeSeq}
+		order by seq desc
+	</select>
+	<select id="findAllByStorageSeq" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Inventory">
+		select seq, inventory_date, inventory_type_seq,
+		inventory_amount, storage_seq, contact_seq
+		from inventory
+		where
+		storage_seq = #{storageSeq}
+		order by seq desc
+	</select>
+	<select id="findOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Inventory">
+		select seq, inventory_date, inventory_type_seq,
+		inventory_amount, storage_seq, contact_seq
+		from inventory where seq =
+		#{seq}
+	</select>
+	<select id="findJoinAll"
+		parameterType="net.softsociety.kcw.vo.InventoryJoin"
+		resultType="net.softsociety.kcw.vo.InventoryJoin">
+		select i.seq as seq, to_char(i.inventory_date, 'YYYY-MM-DD') as
+		inventory_date,
+		t.inventory_type_name as inventory_type_name,
+		i.inventory_amount as
+		inventory_amount, m.material_name as
+		material_name,
+		s.current_amount as
+		storage_curr_amount,
+		s.min_amount as
+		storage_min_amount, s.max_amount as
+		storage_max_amount, c.company_name
+		as contact_company_name,
+		c.phone_num
+		as contact_phone_num, e.id as
+		employee_id, e.name as employee_name,
+		p.position_name as position_name,
+		i.writer_id
+		from inventory i
+		left join
+		inventory_type t
+		on i.inventory_type_seq =
+		t.seq
+		left join storage s
+		on
+		i.storage_seq = s.seq
+		left join contact c
+		on
+		i.contact_seq = c.seq
+		left
+		join material m
+		on s.material_seq = m.seq
+		left join employee e
+		on
+		c.employee_seq = e.seq
+		left join position p
+		on
+		e.position_seq = p.seq
+		where 1 = 1
+		<if test="inventoryTypeName != null">
+			and inventory_type_name like
+			'%'||#{inventoryTypeName}||'%'
+		</if>
+		<if test="materialName != null">
+			and material_name like '%'||#{materialName}||'%'
+		</if>
+		<if test="contactCompanyName != null">
+			and company_name like '%'||#{contactCompanyName}||'%'
+		</if>
+		<if test="employeeId != null">
+			and e.id like '%'||#{employeeId}||'%'
+		</if>
+		<if test="writerId != null">
+			and i.writer_id like '%'||#{writerId}||'%'
+		</if>
+		<if test="startDate != null and endDate != null">
+			and to_char(inventory_date, 'YYYY-MM-DD') between
+			to_char(#{startDate}, 'YYYY-MM-DD') and to_char(#{endDate},
+			'YYYY-MM-DD')
+		</if>
+		order by seq desc
+	</select>
+	<select id="findJoinOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.InventoryJoin">
+		select i.seq as seq, to_char(i.inventory_date,
+		'YYYY-MM-DD') as inventory_date,
+		t.inventory_type_name as
+		inventory_type_name,
+		i.inventory_amount as
+		inventory_amount,
+		m.material_name as material_name,
+		s.current_amount as
+		storage_curr_amount,
+		s.min_amount as
+		storage_min_amount, s.max_amount as
+		storage_max_amount, c.company_name
+		as contact_company_name,
+		c.phone_num
+		as contact_phone_num, e.id as
+		employee_id, e.name as employee_name,
+		p.position_name as position_name,
+		i.writerId
+		from inventory i
+		left join
+		inventory_type t
+		on
+		i.inventory_type_seq =
+		t.seq
+		left join storage s
+		on
+		i.storage_seq = s.seq
+		left join contact c
+		on
+		i.contact_seq = c.seq
+		left
+		join material m
+		on
+		s.material_seq = m.seq
+		left join employee e
+		on
+		c.employee_seq = e.seq
+		left join position p
+		on
+		e.position_seq = p.seq
+		where i.seq = #{seq}
+	</select>
+	<insert id="insertOne"
+		parameterType="net.softsociety.kcw.vo.Inventory">
+		insert into inventory (seq, inventory_date,
+		inventory_type_seq,
+		inventory_amount, storage_seq, contact_seq,
+		writer_id) values
+		(inventory_seq.nextval, sysdate,
+		#{inventoryTypeSeq},
+		#{inventoryAmount}, #{storageSeq}, #{contactSeq},
+		#{writerId})
+	</insert>
+	<update id="updateOne"
+		parameterType="net.softsociety.kcw.vo.Inventory">
+		update inventory set inventory_type_seq =
+		#{inventoryTypeSeq}, inventory_amount = #{inventoryAmount},
+		storage_seq = #{storageSeq}, contact_seq = #{contactSeq}
+		where seq =
+		#{seq}
+	</update>
+	<update id="updateAllBySeq" parameterType="map">
+		update inventory set
+		contact_seq = #{newSeq}
+		where contact_seq = #{oldSeq}
+	</update>
+	<update id="updateAllByTypeSeq" parameterType="map">
+		update inventory
+		set
+		inventory_type_seq = #{newSeq}
+		where inventory_type_seq = #{oldSeq}
+	</update>
+	<delete id="deleteOne" parameterType="int">
+		delete inventory
+		where seq =
+		#{seq}
+	</delete>
+</mapper>

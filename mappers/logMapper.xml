@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.softsociety.kcw.dao.LogDAO">
+	<select id="findAll" resultType="net.softsociety.kcw.vo.Log">
+		select * from log
+		order by
+		log_date
+	</select>
+	<select id="findOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Log">
+		select * from log
+		where seq = #{seq}
+		order by log_date
+	</select>
+	<insert id="insertOne" parameterType="net.softsociety.kcw.vo.Log">
+		insert into log(seq, log_content, user_seq, user_id, log_date)
+		values(log_seq.nextval, #{logContent}, #{userSeq}, #{userId}, #{logDate})
+	</insert>
+</mapper>

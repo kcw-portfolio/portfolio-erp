@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="net.softsociety.kcw.dao.EmployeeDAO">
+	<select id="findAll"
+		resultType="net.softsociety.kcw.vo.Employee">
+		select seq, id, password, name, position_seq
+		from employee
+		where position_seq not in (select seq from position where
+		position_name = 'super-admin')
+		order by seq
+	</select>
+	<select id="findAllSecurity"
+		resultType="net.softsociety.kcw.vo.Employee">
+		select seq, id, password, name, position_seq
+		from employee
+		where position_seq
+		not in (select seq from position where position_name
+		= 'super-admin' or position_name = 'high-admin')
+		order by seq
+	</select>
+	<select id="findAllByDeleteCondition" parameterType="int"
+		resultType="net.softsociety.kcw.vo.EmployeeJoin">
+		select e.seq as seq, e.id as id, e.password as password,
+		e.name as
+		name, p.position_name as position_name, p.role as role
+		from
+		employee e
+		left
+		join position
+		p
+		on e.position_seq = p.seq
+		where e.seq !=
+		#{seq} and (position_name = 'staff' or position_name = 'mid-staff')
+	</select>
+	<select id="findAllByPositionSeq" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Employee">
+		select seq, id, password, name, position_seq
+		from employee
+		where position_seq = #{seq}
+		order by seq
+	</select>
+	<select id="findOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.Employee">
+		select seq, id, password, name, position_seq
+		from employee
+		where seq =
+		#{seq}
+	</select>
+	<select id="findOneUserInfo" parameterType="map"
+		resultType="net.softsociety.kcw.vo.UserInfo">
+		select e.seq as seq, e.id as id, e.name as name, e.position_seq as positionSeq, p.position_name as position_name, p.role as role
+		from employee e
+		left join position p
+		on e.position_seq = p.seq
+		where e.id = #{id} and e.password = #{pwd}
+	</select>
+	<select id="findOneById" parameterType="String"
+		resultType="net.softsociety.kcw.vo.Employee">
+		select seq, id, password, name, position_seq
+		from employee
+		where id =
+		#{id}
+	</select>
+	<select id="findJoinAll"
+		parameterType="net.softsociety.kcw.vo.EmployeeJoin"
+		resultType="net.softsociety.kcw.vo.EmployeeJoin">
+		select e.seq as seq, e.id as id, e.password as password,
+		e.name as
+		name, p.position_name as position_name, p.role as role
+		from employee e
+		left
+		join position
+		p
+		on e.position_seq = p.seq
+		where 1 = 1
+		and
+		position_name != 'super-admin'
+		<if test="id != null">
+			and id like '%'||#{id}||'%'
+		</if>
+		<if test="name != null">
+			and name like '%'||#{name}||'%'
+		</if>
+		<if test="positionName != null">
+			and position_name like '%'||#{positionName}||'%'
+		</if>
+		<if test="role != null">
+			and role like '%'||#{role}||'%'
+		</if>
+		order by seq
+	</select>
+	<select id="findJoinOne" parameterType="int"
+		resultType="net.softsociety.kcw.vo.EmployeeJoin">
+		select e.seq as seq, e.id as id, e.password as password,
+		e.name as name, p.position_name as position_name
+		from employee e
+		left
+		join position p
+		on e.position_seq = p.seq
+		where e.seq = #{seq} and
+		position_name = 'super-admin'
+	</select>
+	<insert id="insertOne"
+		parameterType="net.softsociety.kcw.vo.Employee">
+		insert into employee (seq, id, password, name,
+		position_seq) values
+		(employee_seq.nextval, #{id}, #{password},
+		#{name}, #{positionSeq})
+	</insert>
+	<update id="updateOne"
+		parameterType="net.softsociety.kcw.vo.Employee">
+		update employee set id = #{id}, password = #{password},
+		name = #{name},
+		position_seq = #{positionSeq}
+		where seq = #{seq}
+	</update>
+	<update id="updateAllBySeq" parameterType="map">
+		update employee set
+		position_seq = #{newSeq}
+		where position_seq = #{oldSeq}
+	</update>
+	<delete id="deleteOne" parameterType="int">
+		delete employee
+		where
+		seq =
+		#{seq}
+	</delete>
+</mapper>
